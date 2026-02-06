@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Challenge des Ratios – Merchandising</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; width: 100%; }
+    :root {
+      --bg-primary: #0c1222;
+      --bg-secondary: #131c31;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.08);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #f59e0b;
+      --gold-glow: rgba(245,158,11,0.3);
+    }
+    body { background: var(--bg-primary); color: var(--text-primary); font-family: 'DM Sans', sans-serif; }
+    .glass { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; backdrop-filter: blur(12px); }
+    .glass-strong { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; backdrop-filter: blur(16px); }
+    h1, h2, h3, h4, h5 { font-family: 'Outfit', sans-serif; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes glow { 0%, 100% { box-shadow: 0 0 8px var(--gold-glow); } 50% { box-shadow: 0 0 24px var(--gold-glow), 0 0 48px rgba(245,158,11,0.15); } }
+    @keyframes confettiFall { 0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+    @keyframes bounceIn { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    .animate-fadeInUp { animation: fadeInUp 0.5s ease-out forwards; }
+    .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
+    .animate-scaleIn { animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-pulse { animation: pulse 1.5s ease-in-out infinite; }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+    .animate-glow { animation: glow 2s ease-in-out infinite; }
+    .animate-bounceIn { animation: bounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .option-btn {
+      width: 100%; text-align: left; padding: 16px 20px; border-radius: 12px;
+      background: var(--bg-card); border: 2px solid var(--border);
+      color: var(--text-primary); font-size: 15px; cursor: pointer;
+      transition: all 0.2s ease; font-family: 'DM Sans', sans-serif; line-height: 1.5;
+    }
+    .option-btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+    .option-btn.correct { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #86efac; }
+    .option-btn.wrong { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #94a3b8; }
+    .primary-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px;
+      border-radius: 12px; border: none; font-family: 'Outfit', sans-serif;
+      font-weight: 600; font-size: 16px; cursor: pointer; transition: all 0.2s ease;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #0c1222;
+    }
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.3); }
+    .secondary-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+      border-radius: 12px; border: 1px solid var(--border); font-family: 'Outfit', sans-serif;
+      font-weight: 500; font-size: 14px; cursor: pointer; transition: all 0.2s ease;
+      background: var(--bg-card); color: var(--text-secondary);
+    }
+    .secondary-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+    .team-check {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px;
+      cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; user-select: none;
+    }
+    .team-check:hover { background: rgba(255,255,255,0.04); }
+    .team-check.checked { border-color: #22c55e; background: rgba(34,197,94,0.08); }
+    .checkbox-custom {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; flex-shrink: 0;
+    }
+    .team-check.checked .checkbox-custom { background: #22c55e; border-color: #22c55e; }
+    .confetti-piece {
+      position: fixed; width: 10px; height: 10px; top: -20px; z-index: 1000;
+      animation: confettiFall linear forwards;
+    }
+    .data-badge {
+      position: fixed; bottom: 24px; right: 24px; z-index: 50;
+      padding: 12px 20px; border-radius: 12px;
+      background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.3);
+      color: #a5b4fc; cursor: pointer; font-family: 'Outfit', sans-serif;
+      font-weight: 600; font-size: 14px; transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .data-badge:hover { background: rgba(99,102,241,0.3); transform: translateY(-2px); }
+    .data-overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      animation: fadeIn 0.2s ease;
+    }
+    .timer-ring { transition: stroke-dashoffset 1s linear; }
+    .progress-step {
+      width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 14px; font-weight: 700; transition: all 0.3s ease;
+      font-family: 'Outfit', sans-serif;
+    }
+    .progress-step.done { background: rgba(34,197,94,0.2); color: #86efac; border: 2px solid #22c55e; }
+    .progress-step.active { background: rgba(245,158,11,0.2); color: #fbbf24; border: 2px solid #f59e0b; animation: pulse 1.5s infinite; }
+    .progress-step.pending { background: var(--bg-card); color: var(--text-muted); border: 2px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const TEAM_PRESETS = [
+      { name: "Équipe Alpha", color: "#3b82f6", bg: "rgba(59,130,246,0.15)", emoji: "🔵" },
+      { name: "Équipe Bêta", color: "#f43f5e", bg: "rgba(244,63,94,0.15)", emoji: "🔴" },
+      { name: "Équipe Gamma", color: "#10b981", bg: "rgba(16,185,129,0.15)", emoji: "🟢" },
+    ];
+
+    const RAYON_DATA = [
+      { label: "Rayon", value: "Épicerie Sucrée", icon: "🍫" },
+      { label: "CA annuel du rayon", value: "500 000 €", icon: "💰" },
+      { label: "Mètres linéaires développés", value: "25 ml", icon: "📏" },
+      { label: "Part CA rayon / CA magasin", value: "15 %", icon: "📊" },
+      { label: "Part linéaire rayon / linéaire magasin", value: "10 %", icon: "📐" },
+      { label: "Stock moyen valorisé", value: "100 000 €", icon: "📦" },
+      { label: "Nombre total de références", value: "250", icon: "🏷️" },
+      { label: "Références en rupture", value: "15", icon: "⚠️" },
+      { label: "Marge brute annuelle", value: "150 000 €", icon: "💹" },
+      { label: "Surface de vente du rayon", value: "60 m²", icon: "📐" },
+    ];
+
+    const ROUNDS = [
+      {
+        id: 1, name: "CA au mètre linéaire", icon: "📏", color: "#6366f1",
+        formula: {
+          question: "Quelle est la formule du CA au mètre linéaire ?",
+          options: ["CA × Mètres linéaires", "Marge brute ÷ Mètres linéaires", "CA ÷ Mètres linéaires développés", "CA ÷ Surface de vente (m²)"],
+          correct: 2,
+          explanation: "Le CA/ml mesure la productivité commerciale de chaque mètre de linéaire. Il se calcule en divisant le CA par les mètres linéaires développés.",
+        },
+        calculation: {
+          question: "Calculez le CA au mètre linéaire du rayon.",
+          hint: "CA = 500 000 € | Linéaire = 25 ml",
+          answer: 20000, unit: "€/ml",
+          explanation: "500 000 € ÷ 25 ml = 20 000 €/ml",
+        },
+        interpretation: {
+          question: "Que signifie un CA/ml de 20 000 € pour ce rayon ?",
+          options: [
+            "Le rayon est en perte car le CA par mètre est insuffisant pour couvrir les charges.",
+            "Il faut réduire le linéaire de moitié pour automatiquement doubler la performance.",
+            "Chaque mètre de linéaire génère 20 000 € de CA, ce qui permet de comparer la productivité entre rayons et d'arbitrer l'allocation d'espace.",
+          ],
+          correct: 2,
+        },
+      },
+      {
+        id: 2, name: "Indice de sensibilité", icon: "⚖️", color: "#8b5cf6",
+        formula: {
+          question: "Quelle est la formule de l'indice de sensibilité ?",
+          options: ["CA du rayon ÷ CA du magasin", "% CA du rayon ÷ % Linéaire du rayon", "CA ÷ Mètres linéaires", "% Linéaire du rayon ÷ % CA du rayon"],
+          correct: 1,
+          explanation: "L'indice de sensibilité compare la part de CA d'un rayon à sa part de linéaire dans le magasin. Il révèle si un rayon sur-performe ou sous-performe par rapport à l'espace qu'il occupe.",
+        },
+        calculation: {
+          question: "Calculez l'indice de sensibilité du rayon.",
+          hint: "Part CA rayon = 15% | Part linéaire rayon = 10%",
+          answer: 1.5, unit: "",
+          explanation: "15 % ÷ 10 % = 1,5",
+        },
+        interpretation: {
+          question: "Que signifie un indice de sensibilité de 1,5 ?",
+          options: [
+            "Le rayon occupe trop de place par rapport à son chiffre d'affaires, il faut réduire son linéaire.",
+            "Un IS de 1,5 est mauvais signe, l'objectif est de viser un IS proche de 0.",
+            "L'IS > 1 signifie que le rayon génère proportionnellement plus de CA que l'espace occupé. Il est sur-performant et mérite potentiellement plus de linéaire.",
+          ],
+          correct: 2,
+        },
+      },
+      {
+        id: 3, name: "Taux de rotation", icon: "🔄", color: "#06b6d4",
+        formula: {
+          question: "Quelle est la formule du taux de rotation des stocks ?",
+          options: ["CA ÷ Stock moyen", "Stock moyen ÷ CA", "Marge brute ÷ Stock moyen", "(CA − Stock moyen) × 100"],
+          correct: 0,
+          explanation: "Le taux de rotation mesure le nombre de fois où le stock est renouvelé sur une période donnée. Plus il est élevé, plus les produits se vendent vite.",
+        },
+        calculation: {
+          question: "Calculez le taux de rotation du rayon.",
+          hint: "CA = 500 000 € | Stock moyen = 100 000 €",
+          answer: 5, unit: "fois/an",
+          explanation: "500 000 € ÷ 100 000 € = 5 rotations par an",
+        },
+        interpretation: {
+          question: "Que signifie un taux de rotation de 5 ?",
+          options: [
+            "Le stock a été renouvelé 5 fois dans l'année, ce qui indique une bonne dynamique commerciale. Plus la rotation est élevée, moins le capital est immobilisé.",
+            "Le stock est renouvelé tous les 5 ans, ce qui est beaucoup trop lent.",
+            "Une rotation de 5 signifie qu'il y a 5 fois trop de stock en réserve.",
+          ],
+          correct: 0,
+        },
+      },
+      {
+        id: 4, name: "Taux de rupture", icon: "🚫", color: "#ef4444",
+        formula: {
+          question: "Quelle est la formule du taux de rupture ?",
+          options: [
+            "Total références ÷ Réf. en rupture × 100",
+            "(Total réf. − Réf. en rupture) ÷ Total réf. × 100",
+            "Réf. en rupture × Total références",
+            "(Réf. en rupture ÷ Total références) × 100",
+          ],
+          correct: 3,
+          explanation: "Le taux de rupture mesure le pourcentage de références indisponibles à un instant T. Chaque rupture = vente perdue + insatisfaction client.",
+        },
+        calculation: {
+          question: "Calculez le taux de rupture du rayon.",
+          hint: "Réf. en rupture = 15 | Total références = 250",
+          answer: 6, unit: "%",
+          explanation: "(15 ÷ 250) × 100 = 6 %",
+        },
+        interpretation: {
+          question: "Que signifie un taux de rupture de 6 % ?",
+          options: [
+            "6 % des références sont indisponibles. Chaque rupture représente un manque à gagner et de l'insatisfaction client. Ce taux doit être surveillé et réduit.",
+            "6 % de rupture signifie que le rayon fonctionne parfaitement, c'est un taux optimal.",
+            "Il faut retirer définitivement les 15 références en rupture de l'assortiment.",
+          ],
+          correct: 0,
+        },
+      },
+      {
+        id: 5, name: "Rentabilité au m²", icon: "💎", color: "#f59e0b",
+        formula: {
+          question: "Quelle est la formule de la rentabilité au m² ?",
+          options: ["CA ÷ Surface de vente (m²)", "Marge brute ÷ Surface de vente (m²)", "Marge brute × Surface de vente (m²)", "CA ÷ Mètres linéaires"],
+          correct: 1,
+          explanation: "La rentabilité au m² mesure la marge brute générée par chaque m² de surface de vente. C'est un indicateur clé pour optimiser l'allocation des espaces.",
+        },
+        calculation: {
+          question: "Calculez la rentabilité au m² du rayon.",
+          hint: "Marge brute = 150 000 € | Surface = 60 m²",
+          answer: 2500, unit: "€/m²",
+          explanation: "150 000 € ÷ 60 m² = 2 500 €/m²",
+        },
+        interpretation: {
+          question: "Que signifie une rentabilité de 2 500 €/m² ?",
+          options: [
+            "Le rayon perd 2 500 € par mètre carré, il faut le supprimer.",
+            "Il faut absolument augmenter la surface du rayon pour améliorer cet indicateur.",
+            "Chaque m² génère 2 500 € de marge brute annuelle. Cet indicateur permet de comparer la contribution des différents espaces à la rentabilité du magasin.",
+          ],
+          correct: 2,
+        },
+      },
+    ];
+
+    const PHASE_INFO = {
+      formula: { label: "Formule", points: 2, icon: "🧮", color: "#818cf8" },
+      calculation: { label: "Calcul", points: 2, icon: "🔢", color: "#34d399" },
+      interpretation: { label: "Interprétation", points: 1, icon: "💡", color: "#fbbf24" },
+    };
+
+    // ========== CONFETTI ==========
+    function Confetti() {
+      const colors = ["#f59e0b", "#3b82f6", "#f43f5e", "#10b981", "#8b5cf6", "#06b6d4"];
+      const pieces = Array.from({ length: 60 }, (_, i) => ({
+        id: i, left: Math.random() * 100,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        delay: Math.random() * 2, duration: 2 + Math.random() * 3,
+        size: 6 + Math.random() * 8, shape: Math.random() > 0.5 ? "50%" : "2px",
+      }));
+      return (
+        <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 1000 }}>
+          {pieces.map((p) => (
+            <div key={p.id} className="confetti-piece" style={{
+              left: `${p.left}%`, width: p.size, height: p.size,
+              borderRadius: p.shape, background: p.color,
+              animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`,
+            }} />
+          ))}
+        </div>
+      );
+    }
+
+    // ========== TIMER ==========
+    function Timer({ seconds, total }) {
+      const pct = total > 0 ? (seconds / total) * 100 : 100;
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      const color = seconds < 60 ? "#ef4444" : seconds < 180 ? "#f59e0b" : "#22c55e";
+      return (
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <svg width="42" height="42" viewBox="0 0 42 42" style={{ transform: "rotate(-90deg)" }}>
+            <circle cx="21" cy="21" r="18" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="3" />
+            <circle cx="21" cy="21" r="18" fill="none" stroke={color} strokeWidth="3"
+              strokeDasharray={`${2 * Math.PI * 18}`}
+              strokeDashoffset={`${2 * Math.PI * 18 * (1 - pct / 100)}`}
+              strokeLinecap="round" className="timer-ring" />
+          </svg>
+          <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 22, color, letterSpacing: 1 }}>
+            {mins}:{secs.toString().padStart(2, "0")}
+          </span>
+        </div>
+      );
+    }
+
+    // ========== DATA PANEL ==========
+    function DataPanel({ isOpen, onClose }) {
+      if (!isOpen) return null;
+      return (
+        <div className="data-overlay" onClick={onClose}>
+          <div className="glass-strong animate-scaleIn" onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 520, width: "100%", padding: 32, maxHeight: "85vh", overflowY: "auto" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+              <h3 style={{ fontSize: 20, fontWeight: 700 }}>📁 Dossier Rayon</h3>
+              <button onClick={onClose} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 24 }}>✕</button>
+            </div>
+            <div style={{ background: "rgba(99,102,241,0.1)", borderRadius: 12, padding: 16, marginBottom: 20, borderLeft: "3px solid #6366f1" }}>
+              <span style={{ fontWeight: 700, color: "#a5b4fc", fontSize: 16 }}>🏬 Magasin FreshMarkt — Rayon Épicerie Sucrée</span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {RAYON_DATA.slice(1).map((d, i) => (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px",
+                  borderRadius: 8, background: i % 2 === 0 ? "rgba(255,255,255,0.03)" : "transparent" }}>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 14, display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontSize: 16 }}>{d.icon}</span> {d.label}
+                  </span>
+                  <span style={{ fontWeight: 700, fontSize: 15, color: "var(--text-primary)", fontFamily: "'Outfit', sans-serif" }}>{d.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ========== SCOREBAR ==========
+    function ScoreBar({ teams }) {
+      return (
+        <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+          {teams.map((t, i) => (
+            <div key={i} className="glass" style={{ padding: "10px 20px", display: "flex", alignItems: "center", gap: 12, minWidth: 160 }}>
+              <span style={{ fontSize: 18 }}>{TEAM_PRESETS[i].emoji}</span>
+              <span style={{ fontSize: 13, color: TEAM_PRESETS[i].color, fontWeight: 600 }}>{t.name}</span>
+              <span style={{ marginLeft: "auto", fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: 20, color: "var(--gold)" }}>{t.score}</span>
+              <span style={{ fontSize: 11, color: "var(--text-muted)" }}>pts</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // ========== SETUP SCREEN ==========
+    function SetupScreen({ onStart }) {
+      const [teamCount, setTeamCount] = useState(2);
+      const [names, setNames] = useState(TEAM_PRESETS.map((t) => t.name));
+      return (
+        <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32,
+          background: "radial-gradient(ellipse at 30% 20%, rgba(99,102,241,0.12) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(245,158,11,0.08) 0%, transparent 50%), var(--bg-primary)" }}>
+          <div className="animate-fadeInUp" style={{ textAlign: "center", marginBottom: 48 }}>
+            <div style={{ fontSize: 56, marginBottom: 16 }}>🏆</div>
+            <h1 style={{ fontSize: 40, fontWeight: 900, background: "linear-gradient(135deg, #f59e0b, #fbbf24, #f59e0b)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", marginBottom: 8 }}>
+              Le Challenge des Ratios
+            </h1>
+            <p style={{ color: "var(--text-secondary)", fontSize: 17, maxWidth: 500 }}>
+              Découvrez et calculez les indicateurs de performance merchandising en compétition !
+            </p>
+          </div>
+          <div className="glass-strong animate-fadeInUp" style={{ padding: 36, maxWidth: 480, width: "100%", animationDelay: "0.15s" }}>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 20, textTransform: "uppercase", letterSpacing: 2 }}>Configuration</h3>
+            <div style={{ marginBottom: 28 }}>
+              <label style={{ fontSize: 14, color: "var(--text-muted)", display: "block", marginBottom: 10 }}>Nombre d'équipes</label>
+              <div style={{ display: "flex", gap: 10 }}>
+                {[2, 3].map((n) => (
+                  <button key={n} onClick={() => setTeamCount(n)} style={{
+                    flex: 1, padding: "12px 0", borderRadius: 10, border: `2px solid ${teamCount === n ? "var(--gold)" : "var(--border)"}`,
+                    background: teamCount === n ? "rgba(245,158,11,0.1)" : "var(--bg-card)", color: teamCount === n ? "var(--gold)" : "var(--text-secondary)",
+                    fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: 18, cursor: "pointer", transition: "all 0.2s",
+                  }}>{n} équipes</button>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 32 }}>
+              {Array.from({ length: teamCount }).map((_, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ width: 14, height: 14, borderRadius: "50%", background: TEAM_PRESETS[i].color, flexShrink: 0 }} />
+                  <input value={names[i]} onChange={(e) => { const n = [...names]; n[i] = e.target.value; setNames(n); }}
+                    placeholder={TEAM_PRESETS[i].name}
+                    style={{ flex: 1, padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border)",
+                      background: "var(--bg-card)", color: "var(--text-primary)", fontSize: 15, fontFamily: "'DM Sans', sans-serif", outline: "none" }} />
+                </div>
+              ))}
+            </div>
+            <button className="primary-btn" onClick={() => onStart(Array.from({ length: teamCount }, (_, i) => ({ name: names[i] || TEAM_PRESETS[i].name, score: 0 })))}
+              style={{ width: "100%", justifyContent: "center", fontSize: 17, padding: "16px 32px" }}>
+              🚀 Lancer le Challenge
+            </button>
+          </div>
+          <div className="animate-fadeIn" style={{ marginTop: 40, display: "flex", gap: 32, color: "var(--text-muted)", fontSize: 13, animationDelay: "0.3s" }}>
+            <span>🧮 5 Manches</span><span>⏱️ 6 min / manche</span><span>⭐ 5 pts max / manche</span>
+          </div>
+        </div>
+      );
+    }
+
+    // ========== DATA BRIEFING SCREEN ==========
+    function DataBriefingScreen({ onReady }) {
+      return (
+        <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32,
+          background: "radial-gradient(ellipse at 50% 30%, rgba(99,102,241,0.1) 0%, transparent 50%), var(--bg-primary)" }}>
+          <div className="animate-fadeInUp" style={{ textAlign: "center", marginBottom: 36 }}>
+            <h2 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8 }}>📁 Votre Dossier Rayon</h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: 15, maxWidth: 550 }}>
+              Voici les données du rayon sur lequel vous allez travailler. Prenez-en connaissance, vous en aurez besoin !
+            </p>
+          </div>
+          <div className="glass-strong animate-fadeInUp" style={{ padding: 32, maxWidth: 560, width: "100%", animationDelay: "0.1s" }}>
+            <div style={{ background: "rgba(99,102,241,0.12)", borderRadius: 12, padding: 18, marginBottom: 24, textAlign: "center", border: "1px solid rgba(99,102,241,0.2)" }}>
+              <span style={{ fontSize: 36, display: "block", marginBottom: 8 }}>🏬</span>
+              <h3 style={{ fontWeight: 800, fontSize: 20, color: "#a5b4fc" }}>Magasin FreshMarkt</h3>
+              <span style={{ color: "var(--text-secondary)", fontSize: 14 }}>Rayon Épicerie Sucrée 🍫</span>
+            </div>
+            <div style={{ display: "grid", gap: 6 }}>
+              {RAYON_DATA.slice(1).map((d, i) => (
+                <div key={i} className="animate-fadeInUp" style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                  padding: "12px 16px", borderRadius: 10,
+                  background: i % 2 === 0 ? "rgba(255,255,255,0.03)" : "transparent",
+                  animationDelay: `${0.2 + i * 0.05}s`,
+                }}>
+                  <span style={{ color: "var(--text-secondary)", fontSize: 14, display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 17 }}>{d.icon}</span> {d.label}
+                  </span>
+                  <span style={{ fontWeight: 700, fontSize: 16, color: "var(--text-primary)", fontFamily: "'Outfit', sans-serif" }}>{d.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <button className="primary-btn animate-fadeIn" onClick={onReady} style={{ marginTop: 32, fontSize: 17, padding: "16px 40px", animationDelay: "0.7s" }}>
+            🎮 C'est compris, on joue !
+          </button>
+        </div>
+      );
+    }
+
+    // ========== GAME SCREEN ==========
+    function GameScreen({ teams, setTeams, onFinish }) {
+      const [roundIdx, setRoundIdx] = useState(0);
+      const [phase, setPhase] = useState("formula");
+      const [revealed, setRevealed] = useState(false);
+      const [teamChecks, setTeamChecks] = useState(() => teams.map(() => false));
+      const [timer, setTimer] = useState(360);
+      const [timerRunning, setTimerRunning] = useState(true);
+      const [showData, setShowData] = useState(false);
+      const [roundPoints, setRoundPoints] = useState(() => teams.map(() => 0));
+
+      const round = ROUNDS[roundIdx];
+      const phaseData = round[phase === "roundSummary" ? "formula" : phase];
+      const phaseInfo = PHASE_INFO[phase] || {};
+
+      useEffect(() => {
+        if (!timerRunning || timer <= 0) return;
+        const id = setInterval(() => setTimer((t) => Math.max(0, t - 1)), 1000);
+        return () => clearInterval(id);
+      }, [timerRunning, timer]);
+
+      const handleReveal = () => setRevealed(true);
+
+      const handleAwardAndNext = () => {
+        const pts = phaseInfo.points || 0;
+        setTeams((prev) => prev.map((t, i) => ({ ...t, score: t.score + (teamChecks[i] ? pts : 0) })));
+        setRoundPoints((prev) => prev.map((p, i) => p + (teamChecks[i] ? pts : 0)));
+        setTimeout(() => {
+          const phases = ["formula", "calculation", "interpretation"];
+          const idx = phases.indexOf(phase);
+          if (idx < 2) {
+            setPhase(phases[idx + 1]);
+            setRevealed(false);
+            setTeamChecks(teams.map(() => false));
+          } else {
+            setPhase("roundSummary");
+          }
+        }, 400);
+      };
+
+      const handleNextRound = () => {
+        if (roundIdx < ROUNDS.length - 1) {
+          setRoundIdx(roundIdx + 1);
+          setPhase("formula"); setRevealed(false);
+          setTeamChecks(teams.map(() => false));
+          setTimer(360); setTimerRunning(true);
+          setRoundPoints(teams.map(() => 0));
+        } else { onFinish(); }
+      };
+
+      const toggleTeam = (i) => {
+        if (!revealed) return;
+        const nc = [...teamChecks]; nc[i] = !nc[i]; setTeamChecks(nc);
+      };
+
+      return (
+        <div style={{ minHeight: "100vh", padding: "20px 24px 100px", display: "flex", flexDirection: "column",
+          background: "radial-gradient(ellipse at 20% 10%, rgba(99,102,241,0.08) 0%, transparent 40%), radial-gradient(ellipse at 80% 90%, rgba(245,158,11,0.06) 0%, transparent 40%), var(--bg-primary)" }}>
+          {/* TOP BAR */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
+            <div style={{ display: "flex", gap: 6 }}>
+              {ROUNDS.map((r, i) => (
+                <div key={i} className={`progress-step ${i < roundIdx ? "done" : i === roundIdx ? "active" : "pending"}`}>
+                  {i < roundIdx ? "✓" : i + 1}
+                </div>
+              ))}
+            </div>
+            {phase !== "roundSummary" && <Timer seconds={timer} total={360} />}
+          </div>
+          <div style={{ marginBottom: 24 }}><ScoreBar teams={teams} /></div>
+          {/* ROUND HEADER */}
+          <div className="animate-fadeIn" style={{ textAlign: "center", marginBottom: 28 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 20px", borderRadius: 40,
+              background: `${round.color}20`, border: `1px solid ${round.color}40`, marginBottom: 10 }}>
+              <span style={{ fontSize: 20 }}>{round.icon}</span>
+              <span style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: round.color, fontSize: 14, textTransform: "uppercase", letterSpacing: 1 }}>
+                Manche {round.id} / {ROUNDS.length}
+              </span>
+            </div>
+            <h2 style={{ fontSize: 30, fontWeight: 800, color: "var(--text-primary)" }}>{round.name}</h2>
+          </div>
+          {/* CONTENT */}
+          {phase === "roundSummary" ? (
+            <RoundSummary round={round} roundIdx={roundIdx} teams={teams} roundPoints={roundPoints} onNext={handleNextRound} isLast={roundIdx === ROUNDS.length - 1} />
+          ) : (
+            <div className="animate-fadeInUp" key={`${roundIdx}-${phase}`} style={{ maxWidth: 720, width: "100%", margin: "0 auto" }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 16px", borderRadius: 8,
+                  background: `${phaseInfo.color}18`, border: `1px solid ${phaseInfo.color}30` }}>
+                  <span>{phaseInfo.icon}</span>
+                  <span style={{ fontWeight: 700, fontSize: 13, color: phaseInfo.color, textTransform: "uppercase", letterSpacing: 1 }}>{phaseInfo.label}</span>
+                  <span style={{ background: `${phaseInfo.color}30`, color: phaseInfo.color, padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 800 }}>
+                    {phaseInfo.points} pt{phaseInfo.points > 1 ? "s" : ""}
+                  </span>
+                </div>
+              </div>
+              <div className="glass-strong" style={{ padding: 28, marginBottom: 20 }}>
+                <h3 style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.5 }}>{phaseData.question}</h3>
+                {phase === "calculation" && phaseData.hint && (
+                  <p style={{ color: "var(--gold)", fontSize: 15, fontWeight: 600, marginTop: 8, background: "rgba(245,158,11,0.08)", padding: "8px 14px", borderRadius: 8, display: "inline-block" }}>
+                    📋 {phaseData.hint}
+                  </p>
+                )}
+              </div>
+              {(phase === "formula" || phase === "interpretation") && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
+                  {phaseData.options.map((opt, i) => {
+                    let cls = "option-btn";
+                    if (revealed) cls += i === phaseData.correct ? " correct" : " wrong";
+                    return (
+                      <button key={i} className={cls} disabled={revealed}>
+                        <span style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                          <span style={{ fontWeight: 800, fontSize: 14, opacity: 0.5, fontFamily: "'Outfit', sans-serif", flexShrink: 0, marginTop: 1 }}>
+                            {String.fromCharCode(65 + i)}
+                          </span>
+                          <span>{opt}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {phase === "calculation" && (
+                <div style={{ marginBottom: 24 }}>
+                  {revealed ? (
+                    <div className="animate-scaleIn" style={{ padding: 24, borderRadius: 14, background: "rgba(34,197,94,0.1)", border: "2px solid rgba(34,197,94,0.3)", textAlign: "center" }}>
+                      <div style={{ fontSize: 14, color: "#86efac", fontWeight: 600, marginBottom: 6, textTransform: "uppercase", letterSpacing: 1 }}>Réponse</div>
+                      <div style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 900, fontSize: 36, color: "#22c55e" }}>
+                        {typeof phaseData.answer === "number" && phaseData.answer % 1 !== 0
+                          ? phaseData.answer.toLocaleString("fr-FR", { minimumFractionDigits: 1 })
+                          : phaseData.answer.toLocaleString("fr-FR")} {phaseData.unit}
+                      </div>
+                      <div style={{ color: "var(--text-secondary)", fontSize: 14, marginTop: 8 }}>{phaseData.explanation}</div>
+                    </div>
+                  ) : (
+                    <div className="glass" style={{ padding: 32, textAlign: "center" }}>
+                      <span style={{ fontSize: 40 }}>🧮</span>
+                      <p style={{ color: "var(--text-secondary)", marginTop: 12 }}>Les équipes calculent... Cliquez sur « Révéler » quand le temps est écoulé.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+              {revealed && (phase === "formula" || phase === "interpretation") && phaseData.explanation && (
+                <div className="animate-fadeIn" style={{ padding: 16, borderRadius: 10, background: "rgba(99,102,241,0.08)",
+                  border: "1px solid rgba(99,102,241,0.15)", marginBottom: 24, fontSize: 14, color: "#a5b4fc", lineHeight: 1.6 }}>
+                  💡 {phaseData.explanation}
+                </div>
+              )}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+                {!revealed ? (
+                  <button className="primary-btn" onClick={handleReveal} style={{ fontSize: 16, padding: "14px 40px" }}>
+                    👁️ Révéler la réponse
+                  </button>
+                ) : (
+                  <>
+                    <div className="glass" style={{ padding: 20, width: "100%" }}>
+                      <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14, textAlign: "center", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1 }}>
+                        Qui a trouvé la bonne réponse ?
+                      </p>
+                      <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                        {teams.map((t, i) => (
+                          <div key={i} className={`team-check ${teamChecks[i] ? "checked" : ""}`}
+                            onClick={() => toggleTeam(i)}
+                            style={{ background: teamChecks[i] ? `${TEAM_PRESETS[i].color}15` : "transparent", borderColor: teamChecks[i] ? "#22c55e" : "var(--border)" }}>
+                            <div className="checkbox-custom">
+                              {teamChecks[i] && <span style={{ color: "#fff", fontSize: 14, fontWeight: 900 }}>✓</span>}
+                            </div>
+                            <span style={{ fontSize: 16 }}>{TEAM_PRESETS[i].emoji}</span>
+                            <span style={{ fontWeight: 600, fontSize: 14, color: teamChecks[i] ? TEAM_PRESETS[i].color : "var(--text-secondary)" }}>{t.name}</span>
+                            {teamChecks[i] && (
+                              <span className="animate-bounceIn" style={{ background: "rgba(34,197,94,0.2)", color: "#86efac", padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 800 }}>
+                                +{phaseInfo.points}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <button className="primary-btn" onClick={handleAwardAndNext} style={{ fontSize: 15 }}>
+                      Valider et continuer ➜
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+          <button className="data-badge" onClick={() => setShowData(true)}>📁 Données rayon</button>
+          <DataPanel isOpen={showData} onClose={() => setShowData(false)} />
+        </div>
+      );
+    }
+
+    // ========== ROUND SUMMARY ==========
+    function RoundSummary({ round, roundIdx, teams, roundPoints, onNext, isLast }) {
+      return (
+        <div className="animate-scaleIn" style={{ maxWidth: 600, width: "100%", margin: "0 auto", textAlign: "center" }}>
+          <div style={{ fontSize: 48, marginBottom: 16 }}>📊</div>
+          <h3 style={{ fontSize: 24, fontWeight: 800, marginBottom: 24 }}>Résultats Manche {round.id}</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 }}>
+            {teams.map((t, i) => (
+              <div key={i} className="glass-strong animate-fadeInUp" style={{ padding: "18px 24px", display: "flex", alignItems: "center", gap: 16, animationDelay: `${i * 0.1}s` }}>
+                <span style={{ fontSize: 24 }}>{TEAM_PRESETS[i].emoji}</span>
+                <span style={{ fontWeight: 700, color: TEAM_PRESETS[i].color, fontSize: 16, flex: 1, textAlign: "left" }}>{t.name}</span>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: 24, color: "var(--gold)" }}>+{roundPoints[i]} pts</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Total : {t.score} pts</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button className="primary-btn" onClick={onNext} style={{ fontSize: 17, padding: "16px 48px" }}>
+            {isLast ? "🏆 Voir les résultats finaux" : `➜ Manche ${roundIdx + 2}`}
+          </button>
+        </div>
+      );
+    }
+
+    // ========== RESULTS SCREEN ==========
+    function ResultsScreen({ teams, onRestart }) {
+      const [showConfetti, setShowConfetti] = useState(true);
+      useEffect(() => { const t = setTimeout(() => setShowConfetti(false), 5000); return () => clearTimeout(t); }, []);
+      const sorted = teams.map((t, i) => ({ ...t, idx: i })).sort((a, b) => b.score - a.score);
+      const maxScore = ROUNDS.length * 5;
+      const medals = ["🥇", "🥈", "🥉"];
+      return (
+        <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32,
+          background: "radial-gradient(ellipse at 50% 30%, rgba(245,158,11,0.12) 0%, transparent 50%), var(--bg-primary)" }}>
+          {showConfetti && <Confetti />}
+          <div className="animate-fadeInUp" style={{ textAlign: "center", marginBottom: 40 }}>
+            <div style={{ fontSize: 72, marginBottom: 16 }}>🏆</div>
+            <h1 style={{ fontSize: 36, fontWeight: 900, marginBottom: 8, background: "linear-gradient(135deg, #f59e0b, #fbbf24)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              Résultats Finaux
+            </h1>
+            <p style={{ color: "var(--text-secondary)", fontSize: 16 }}>Le Challenge des Ratios est terminé !</p>
+          </div>
+          <div style={{ display: "flex", gap: 16, alignItems: "flex-end", marginBottom: 40, justifyContent: "center", flexWrap: "wrap" }}>
+            {sorted.map((t, rank) => (
+              <div key={t.idx} className="glass-strong animate-fadeInUp"
+                style={{
+                  padding: "28px 32px", textAlign: "center", minWidth: 180,
+                  animationDelay: `${rank * 0.15}s`,
+                  order: sorted.length === 3 ? [1, 0, 2][rank] : rank,
+                  transform: rank === 0 ? "scale(1.08)" : "scale(1)",
+                  border: rank === 0 ? "2px solid rgba(245,158,11,0.4)" : "1px solid var(--border)",
+                }}>
+                <div style={{ fontSize: rank === 0 ? 52 : 40, marginBottom: 8 }}>{medals[rank] || "⭐"}</div>
+                <div style={{ fontSize: 20 }}>{TEAM_PRESETS[t.idx].emoji}</div>
+                <h3 style={{ fontSize: 18, fontWeight: 800, color: TEAM_PRESETS[t.idx].color, margin: "8px 0" }}>{t.name}</h3>
+                <div className={rank === 0 ? "animate-glow" : ""} style={{
+                  fontFamily: "'Outfit', sans-serif", fontWeight: 900, fontSize: rank === 0 ? 42 : 32,
+                  color: rank === 0 ? "var(--gold)" : "var(--text-primary)", padding: "4px 0",
+                }}>{t.score}</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)" }}>/ {maxScore} pts</div>
+                <div style={{ marginTop: 10, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", borderRadius: 3, background: TEAM_PRESETS[t.idx].color, width: `${(t.score / maxScore) * 100}%`, transition: "width 1s ease" }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="glass-strong animate-fadeInUp" style={{ padding: 28, maxWidth: 600, width: "100%", marginBottom: 32, animationDelay: "0.4s" }}>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 16, textTransform: "uppercase", letterSpacing: 1, textAlign: "center" }}>
+              📝 Récapitulatif des formules
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {ROUNDS.map((r) => (
+                <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(255,255,255,0.03)" }}>
+                  <span style={{ fontSize: 18 }}>{r.icon}</span>
+                  <span style={{ fontWeight: 600, fontSize: 14, color: "var(--text-primary)", flex: 1 }}>{r.name}</span>
+                  <span style={{ fontSize: 13, color: "var(--gold)", fontWeight: 600, fontFamily: "'Outfit', sans-serif" }}>
+                    {r.formula.options[r.formula.correct]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <button className="primary-btn" onClick={onRestart} style={{ fontSize: 16 }}>🔄 Rejouer</button>
+        </div>
+      );
+    }
+
+    // ========== MAIN APP ==========
+    function App() {
+      const [screen, setScreen] = useState("setup");
+      const [teams, setTeams] = useState([]);
+      return (
+        <div style={{ minHeight: "100vh", background: "var(--bg-primary)" }}>
+          {screen === "setup" && <SetupScreen onStart={(t) => { setTeams(t); setScreen("data"); }} />}
+          {screen === "data" && <DataBriefingScreen onReady={() => setScreen("game")} />}
+          {screen === "game" && <GameScreen teams={teams} setTeams={setTeams} onFinish={() => setScreen("results")} />}
+          {screen === "results" && <ResultsScreen teams={teams} onRestart={() => { setTeams([]); setScreen("setup"); }} />}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
